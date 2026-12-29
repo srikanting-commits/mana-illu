@@ -137,12 +137,12 @@ h1{font:400 clamp(62px,19vw,120px)/1.12 Ramabhadra,'Anek Telugu',sans-serif;marg
 #gate{margin:0 0 6px;padding:14px 18px;border-radius:22px;background:#fff8e8;color:#4a1409;font-size:18px;line-height:1.4}#gate b{font-size:21px;line-height:1.3}
 #keepb{min-height:50px;margin:10px auto 0;padding:4px 20px 6px;border-radius:25px;background:#4a1409d9;font-size:18px;font-weight:700}
 .fcard{position:absolute;inset:0;background:#2a0f0866;pointer-events:auto;z-index:6}.fcard>div{position:absolute;inset:auto 12px 12px;max-width:520px;max-height:calc(100% - 24px);overflow:auto;margin:auto;padding:18px;border-radius:26px;background:#fff8e8;color:#4a1409;box-shadow:0 10px 40px #2a0f0888}.fcard h2{margin:0 48px 6px 0;font-size:22px;line-height:1.3}.fcard p{margin:0 0 12px;font-size:18px;line-height:1.35}.fcard ol{margin:0 0 14px;padding-left:26px;font-size:19px;line-height:1.4}.fcard li{margin:0 0 9px}.fcard .x{position:absolute;right:8px;top:8px;width:48px;height:48px;font-size:19px}
-#lkform{display:flex;gap:8px;margin:0 0 12px}#lkform input{flex:1;min-height:52px;padding:0 12px;border:2px solid #c79a4a;border-radius:16px;font:inherit;color:inherit;background:#fff;user-select:text;-webkit-user-select:text}.fcard .go{min-height:52px;border-radius:18px;padding:6px 16px;background:#f6b62a;font-weight:700}
+#rl{margin:14px 0 0}#rl summary{min-height:48px;line-height:48px;font-weight:700;cursor:pointer}#rl p{margin:0 0 10px}#rlform{display:grid;gap:10px}#rlform input{min-height:52px;padding:0 12px;border:2px solid #c79a4a;border-radius:16px;font:inherit;color:inherit;background:#fff;user-select:text;-webkit-user-select:text;min-width:0}#lkform{display:flex;gap:8px;margin:0 0 12px}#lkform input{flex:1;min-height:52px;padding:0 12px;border:2px solid #c79a4a;border-radius:16px;font:inherit;color:inherit;background:#fff;user-select:text;-webkit-user-select:text}.fcard .go{min-height:52px;border-radius:18px;padding:6px 16px;background:#f6b62a;font-weight:700}
 .lrow{padding:10px 0;border-top:1px solid #c79a4a66;font-size:18px}.lrow>b{font-size:20px}.lrow div{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.lrow button{min-height:48px;border-radius:16px;padding:4px 14px;background:#f6d893;font-weight:700}
 </style>
 <div id="fbar1"><button id="mic" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path id="micx" d="M4 4l16 16"/></svg><div><b id="mict">మాట్లాడు</b><span id="mice">Talk</span></div></button><button id="whob"><div><b id="whot"></b><span id="whoe"></span></div></button></div>
 <div id="famt"></div>
-<div id="links" class="fcard" role="dialog" aria-label="Family links" hidden><div><button class="x" aria-label="Close">✕</button><h2>కుటుంబ లింకులు · Family links</h2><p>Each person gets their own link. It opens only on the first phone that uses it, so don’t open their link yourself.</p><form id="lkform"><input id="lkn" maxlength="30" autocomplete="off" placeholder="Name, as the family says it" aria-label="Name"><button class="go">Add</button></form><div id="lkl2"></div></div></div>
+<div id="links" class="fcard" role="dialog" aria-label="Family links" hidden><div><button class="x" aria-label="Close">✕</button><h2>కుటుంబ లింకులు · Family links</h2><p>Each person gets their own link. It opens only on the first phone that uses it, so don’t open their link yourself.</p><form id="lkform"><input id="lkn" maxlength="30" autocomplete="off" placeholder="Name, as the family says it" aria-label="Name"><button class="go">Add</button></form><div id="lkl2"></div><details id="rl"><summary>Voice relay</summary><p id="rlnote" role="status"></p><form id="rlform"><input id="rlh" value="relay1.expressturn.com:3478" autocomplete="off" autocapitalize="none" aria-label="Server"><input id="rlu" autocomplete="off" autocapitalize="none" placeholder="Username" aria-label="Username"><input id="rlp" type="text" autocomplete="off" autocapitalize="none" placeholder="Password" aria-label="Password"><button class="go">Save</button></form></details></div></div>
 <div id="keep" class="fcard" role="dialog" aria-label="Keep on my phone" hidden><div><button class="x" aria-label="Close">✕</button><h2>ఫోన్‌లో ఇల్లు పెట్టుకోండి<br>Keep the house on your phone</h2><ol id="keepl"></ol></div></div>
 
 <div id="title"><h1>మన ఇల్లు</h1><p>Mana Illu, our family’s house</p></div>
@@ -1617,8 +1617,9 @@ function toStop(i, jump) {
   if (s.id === 'pooja') setTimeout(() => snd('bell'), 1500); fit();
 }
 /* the visits to this house, so that a first visit stays quiet and later ones go straight in */
-const VIS = { n: 1, toured: false, jobs: 0 }; try { const q = JSON.parse(localStorage.getItem('manaillu-visits')); if (q) { VIS.n = (q.n | 0) + 1; VIS.toured = !!q.toured; } } catch (e) {}
-const visitSave = () => { try { localStorage.setItem('manaillu-visits', JSON.stringify({ n: VIS.n, toured: VIS.toured })); } catch (e) {} };
+/* the tour is given once: it counts from the moment it starts, so a closed page or a restart never brings it back. Menu, House tour shows it again */
+const VIS = { n: 1, toured: false, began: false, jobs: 0 }; try { const q = JSON.parse(localStorage.getItem('manaillu-visits')); if (q) { VIS.n = (q.n | 0) + 1; VIS.toured = !!q.toured; VIS.began = !!q.began; } } catch (e) {}
+const visitSave = () => { try { localStorage.setItem('manaillu-visits', JSON.stringify({ n: VIS.n, toured: VIS.toured, began: VIS.began })); } catch (e) {} };
 /* true until the first chore of the first visit is done: nobody calls, no guest comes, the cow stays home */
 const quiet = () => VIS.n === 1 && !VIS.jobs;
 function explore() { const again = VIS.toured; VIS.toured = true; visitSave(); dimPooja(false); view.mode = 'walk'; $('ui').dataset.mode = 'walk'; delete $('ui').dataset.coins; fit(); clearSay(); if (time > 1.5) timeGoal = 4; else if (time < .5) timeGoal = 1; const ch = people.chotu; nw.pts = null; ch.position.set(1.75, COURT, 1.6); ch.rotation.y = ch.home = -.35;
@@ -1838,12 +1839,12 @@ let swingPush = .5, T0 = 0; const quat = new T.Euler(0, 0, 0, 'YXZ');
 const blocks = [...segs, ...doors], wallHit = (a, b) => { let m = 1; for (const [cx, cz, dx, dz] of blocks) { const x = b[0] - a[0], z = b[1] - a[1], d = x * (dz - cz) - z * (dx - cx); if (Math.abs(d) < 1e-9) continue; const t = ((cx - a[0]) * (dz - cz) - (cz - a[1]) * (dx - cx)) / d, u = ((cx - a[0]) * z - (cz - a[1]) * x) / d; if (t > 0 && t < m && u > -.03 && u < 1.03) m = t; } return m; };
 const was = V(0, 0, 0); let face0 = 0, headDip = 0;
 function follow(dt) {
-  const e = eye.position, on = view.behind && view.mode === 'walk' && e.y < 4.2, back = [Math.sin(view.yaw), Math.cos(view.yaw)], indoors = Math.abs(e.x) < 14.5 && Math.abs(e.z) < 17.3 && (Math.abs(e.x) > 7.6 || Math.abs(e.z) > 10.6), full = indoors ? 2.35 : 3.3, side = indoors ? .42 : .8;
-  let want = 0; if (on) { const q = wallHit([e.x, e.z], [e.x + back[0] * full + back[1] * side, e.z + back[1] * full - back[0] * side]); want = full * q - .22; if (want < 1.25) want = 0; }
+  const e = eye.position, on = view.behind && view.mode === 'walk' && e.y < 4.2, back = [Math.sin(view.yaw), Math.cos(view.yaw)], indoors = Math.abs(e.x) < 14.5 && Math.abs(e.z) < 17.3 && (Math.abs(e.x) > 7.6 || Math.abs(e.z) > 10.6), full = indoors ? 2.5 : 3.5; // straight behind, so your figure is in the middle and walks where you look
+  let want = 0; if (on) { const q = wallHit([e.x, e.z], [e.x + back[0] * full, e.z + back[1] * full]); want = full * q - .22; if (want < 1.25) want = 0; }
   view.boom = want < view.boom ? lerp(view.boom, want, Math.min(1, dt * 14)) : lerp(view.boom, want, Math.min(1, dt * 3.2));
-  const b = view.boom, k = clamp(b / full, 0, 1), px = e.x + back[0] * b * Math.cos(view.pitch * .6) + back[1] * side * k, pz = e.z + back[1] * b * Math.cos(view.pitch * .6) - back[0] * side * k;
-  let y = e.y + k * .52 - Math.sin(view.pitch) * b * .8; y = Math.max(y, floorY(px, pz) + .35); if (on && Math.abs(px) < 14.6 && Math.abs(pz) < 17.4 && !(Math.abs(px) < 4.6 && Math.abs(pz) < 7.6)) y = Math.min(y, F + H - .3); if (on && pz > 17.2 && pz < 21.6) y = Math.min(y, 2.7);
-  cam.position.set(px, view.boom > .01 ? y : e.y, pz); cam.quaternion.setFromEuler(quat.set(view.pitch - k * .13, view.yaw, 0, 'YXZ'));
+  const b = view.boom, k = clamp(b / full, 0, 1), px = e.x + back[0] * b * Math.cos(view.pitch * .6), pz = e.z + back[1] * b * Math.cos(view.pitch * .6);
+  let y = e.y + k * .9 - Math.sin(view.pitch) * b * .8; y = Math.max(y, floorY(px, pz) + .35); if (on && Math.abs(px) < 14.6 && Math.abs(pz) < 17.4 && !(Math.abs(px) < 4.6 && Math.abs(pz) < 7.6)) y = Math.min(y, F + H - .3); if (on && pz > 17.2 && pz < 21.6) y = Math.min(y, 2.7);
+  cam.position.set(px, view.boom > .01 ? y : e.y, pz); cam.quaternion.setFromEuler(quat.set(view.pitch - k * .2, view.yaw, 0, 'YXZ'));
   const dx = e.x - was.x, dz = e.z - was.z, v = dt > 0 ? Math.hypot(dx, dz) / dt : 0; me.visible = on && b > 1.1;
   if (seat) { seatPose(me, seat.s, 0, ease(seat.k)); me.rotation.y = turn(me.rotation.y, seat.s.ry, Math.min(1, dt * 9)); face0 = me.rotation.y; was.copy(e); return; }
   if (me.visible) { const fy = floorY(e.x, e.z); me.position.set(e.x, Math.abs(fy - me.position.y) > 1 ? fy : lerp(me.position.y, fy, Math.min(1, dt * 14)), e.z); if (Math.abs(e.y - fy - EYE) > .5) face0 = view.yaw + PI; else if (v > .25 && v < 20) face0 = Math.atan2(dx, dz); me.rotation.y = turn(me.rotation.y, face0, Math.min(1, dt * 9)); gait(me, v < 20 ? v : 0, dt); } else { me.position.y = floorY(e.x, e.z); face0 = view.yaw + PI; me.rotation.y = face0; }
@@ -1890,7 +1891,7 @@ let last = 0, slow = 0, count = 0; const frame = now => { if (window.house.hold)
   if (raw < 250) { slow = slow * .95 + raw * .05; if (++count > 90 && slow > 27 && ratio > .85) { ratio = Math.max(.85, ratio * .82); count = 0; fit(); } else if (count > 180 && slow > 38) { count = 0; const c = crops.find(m => m.visible); if (c) c.visible = false; } } };
 
 /* ───────── 15. Buttons ───────── */
-$('enter').onclick = () => { wake(); if (VIS.toured) explore(); else toStop(1); $('hint').hidden = true; };
+$('enter').onclick = () => { wake(); if (VIS.toured || VIS.began) explore(); else { VIS.began = true; visitSave(); toStop(1); } $('hint').hidden = true; };
 $('next').onclick = () => { wake(); tourNext(); }; $('enough').onclick = () => $('skip').click();
 const showView = () => { $('vte').textContent = view.behind ? 'వెనుక నుంచి' : 'నా కళ్ళతో'; $('ven').textContent = view.behind ? 'From behind' : 'My eyes'; }; try { view.behind = localStorage.getItem('manaillu-view') !== 'eyes'; } catch (e) {} showView(); showJob();
 $('view').onclick = () => { wake(); view.behind = !view.behind; try { localStorage.setItem('manaillu-view', view.behind ? 'behind' : 'eyes'); } catch (e) {} showView(); snd('tick'); };
@@ -2737,9 +2738,9 @@ function placeStep(dt) {
   folkStep(P, dt); if (P.step) P.step(P, dt); placeSound(P, dt);
 }
 function placeCam(P, dt) {
-  const e = PL.eye, on = view.behind, full = P.boom || 3.5, sx = Math.sin(view.yaw), sz = Math.cos(view.yaw); let want = 0; if (on) { want = full; for (let s = .4; s <= full; s += .25) { const x = e.x + sx * s + sz * .7 * s / full, z = e.z + sz * s - sx * .7 * s / full; if (P.solid.some(b => b.length === 3 ? b[2] > 1 && Math.hypot(x - b[0], z - b[1]) < b[2] + .3 : (b[4] === undefined || b[4] > 1.6) && inBox(b, x, z, .15)) || pFloor(P, x, z) > e.y - .2) { want = s - .35; break; } } if (want < 1.2) want = 0; }
-  PL.boom = lerp(PL.boom, want, Math.min(1, dt * (want < PL.boom ? 14 : 3.4))); const b = PL.boom, k = b / full, x = e.x + sx * b * Math.cos(view.pitch * .6) + sz * .7 * k, z = e.z + sz * b * Math.cos(view.pitch * .6) - sx * .7 * k; let y = Math.max(e.y + k * .55 - Math.sin(view.pitch) * b * .8, pFloor(P, x, z) + .4); for (const c of P.roofs || []) if (inBox(c, x, z, .3)) y = Math.min(y, c[4] - .25);
-  cam.position.set(x, y, z); cam.quaternion.setFromEuler(quat.set(view.pitch - k * .1, view.yaw, 0, 'YXZ')); P.me.visible = on && b > 1.1; if (P.pal) P.pal.visible = Math.hypot(P.pal.position.x - x, P.pal.position.z - z) > 1.7; cam.updateMatrixWorld();
+  const e = PL.eye, on = view.behind, full = P.boom || 3.5, sx = Math.sin(view.yaw), sz = Math.cos(view.yaw); let want = 0; if (on) { want = full; for (let s = .4; s <= full; s += .25) { const x = e.x + sx * s, z = e.z + sz * s; if (P.solid.some(b => b.length === 3 ? b[2] > 1 && Math.hypot(x - b[0], z - b[1]) < b[2] + .3 : (b[4] === undefined || b[4] > 1.6) && inBox(b, x, z, .15)) || pFloor(P, x, z) > e.y - .2) { want = s - .35; break; } } if (want < 1.2) want = 0; }
+  PL.boom = lerp(PL.boom, want, Math.min(1, dt * (want < PL.boom ? 14 : 3.4))); const b = PL.boom, k = b / full, x = e.x + sx * b * Math.cos(view.pitch * .6), z = e.z + sz * b * Math.cos(view.pitch * .6); let y = Math.max(e.y + k * .9 - Math.sin(view.pitch) * b * .8, pFloor(P, x, z) + .4); for (const c of P.roofs || []) if (inBox(c, x, z, .3)) y = Math.min(y, c[4] - .25);
+  cam.position.set(x, y, z); cam.quaternion.setFromEuler(quat.set(view.pitch - k * .18, view.yaw, 0, 'YXZ')); P.me.visible = on && b > 1.1; if (P.pal) P.pal.visible = Math.hypot(P.pal.position.x - x, P.pal.position.z - z) > 1.7; cam.updateMatrixWorld();
 }
 /* people of the place: each walks a loop of points, resting at some of them */
 function folkStep(P, dt) { for (const f of P.folk) { const g = f.g; if (!f.pts) { gait(g, 0, dt); if (f.pose) f.pose(g, dt); continue; } if (f.rest > 0) { f.rest -= dt; gait(g, 0, dt); if (f.pray && g.rig) { const k = smooth(0, .5, f.rest) * smooth(f.full, f.full - .6, f.rest); g.rig[0].rotation.set(-1.35 * k, 0, .42 * k); g.rig[2].rotation.set(-1.35 * k, 0, -.42 * k); } if (f.face !== undefined) g.rotation.y = turn(g.rotation.y, f.face, Math.min(1, dt * 4)); if (f.rest <= 0 && g.rig) for (const i of [0, 2]) g.rig[i].rotation.set(0, 0, 0); continue; } const a = g.position, b = f.pts[f.i], dx = b[0] - a.x, dz = b[1] - a.z, d = Math.hypot(dx, dz), v = f.v || 1.05; if (d < .12) { f.i = (f.i + 1) % f.pts.length; if (b[2]) { f.rest = f.full = b[2] * (.8 + Math.random() * .5); f.face = b[3]; f.pray = b[4]; } continue; } if (Math.hypot(PL.eye.x - a.x - dx / d * .7, PL.eye.z - a.z - dz / d * .7) < .75) { gait(g, 0, dt); continue; } const s = Math.min(d, v * dt); a.x += dx / d * s; a.z += dz / d * s; a.y = lerp(a.y, pFloor(P, a.x, a.z), Math.min(1, dt * 12)); g.rotation.y = turn(g.rotation.y, Math.atan2(dx, dz), Math.min(1, dt * 6)); gait(g, v, dt); } }
@@ -3543,8 +3544,8 @@ Object.assign(window.house, { WSH, ANSWERS, wishOpen, wishTick });
 /* ───────── 35. The Helpers button: Sitamma and Ramulu come to you, and do what you ask, tapped or typed ───────── */
 const sita = HLP[1], ramulu = HLP[0], nearMe = h => Math.hypot(h.g.position.x - eye.position.x, h.g.position.z - eye.position.z), ahead = (a, d) => [eye.position.x - Math.sin(view.yaw + a) * d, eye.position.z - Math.cos(view.yaw + a) * d];
 const hands = h => { h.e = 0; helperPose(h, { do: '' }); h.g.rig[0].rotation.set(0, 0, 0); h.g.rig[2].rotation.set(0, 0, 0); };
-/* a clear spot in front of you, her on the left and him on the right, both clear of your own figure */
-function callSpot(h) { const s = h.i ? 1 : -1, e = [eye.position.x, eye.position.z]; const half = Math.atan(Math.tan(cam.fov * PI / 360) * cam.aspect), a0 = Math.min(.36, half * .5); for (const d of [cam.aspect < 1 ? 3.6 : 3, 2.4, 1.6]) for (const a of view.behind ? h.i ? [-.12, a0, .8, 1.4, 2] : [Math.max(.4, a0), .8, 1.4, 2] : [a0, a0 * 1.6, .8, 1.4, 2]) { const p = ahead(a * s, d); if (!wet(...p) && Math.abs(floorY(...p) - floorY(...e)) < .3 && clear(e, p)) return p; } return e; }
+/* a clear spot in front of you, her on the left and him on the right, both clear of your own figure in the middle */
+function callSpot(h) { const s = h.i ? 1 : -1, e = [eye.position.x, eye.position.z]; const half = Math.atan(Math.tan(cam.fov * PI / 360) * cam.aspect), a0 = Math.min(.36, half * .5); for (const d of [cam.aspect < 1 && !view.behind ? 3.6 : 3, 2.4, 1.6]) for (const a of view.behind ? [.42, .7, 1.1, 1.5, 2] : [a0, a0 * 1.6, .8, 1.4, 2]) { const p = ahead(a * s, d); if (!wet(...p) && Math.abs(floorY(...p) - floorY(...e)) < .3 && clear(e, p)) return p; } return e; }
 /* the far part of a long walk is skipped, up to a point you cannot see */
 function callHelper(h, tray = 0) {
   hands(h); h.tray = tray; h.g.hop = 0; h.g.walks = 1; const to = callSpot(h), len = stroll(h.g, h.w, to[0], to[1], 2.1); h.st = 'come'; h.t = 45; if (len < 9 || !h.w.pts) return;
@@ -3700,45 +3701,68 @@ const awake = () => others().filter(o => !o.a), isHost = () => !document.hidden 
 
 /* ───────── 51. Live voice: each phone talks straight to every other phone at home ───────── */
 /* The phone whose id comes first makes the offer. Both sides can hear at once; a microphone is only opened when its owner presses Talk. */
-const VO = { on: false, busy: false, track: null, peers: new Map(), q: Promise.resolve(), turn: [], bad: new Set() };
+const VO = { on: false, busy: false, track: null, peers: new Map(), turn: [], bad: new Set(), mute: false };
 const STUN = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
 const sig = (to, d) => FB.push(at('rtc/' + to), { f: SID, d: JSON.stringify(d) }).catch(() => {});
+/* ears: an iPhone only lets a sound start from a finished touch, unless its own microphone is open. So a few players are started silently
+   by the first touch and handed out as people come in; and if one is still held back, the next touch anywhere starts it. */
+const EARS = []; let hushS = null;
+const earNew = () => { const a = document.createElement('audio'); a.autoplay = true; a.setAttribute('playsinline', ''); return a; };
+function earsOpen() {
+  try { if (!hushS && ac) hushS = ac.createMediaStreamDestination().stream; } catch (e) {} if (hushS) { while (EARS.length < 4) EARS.push(earNew()); for (const a of EARS) if (!a.ready) { a.srcObject = hushS; const q = a.play(); if (q) q.then(() => { a.ready = 1; }, () => {}); } }
+  for (const p of VO.peers.values()) earPlay(p);
+}
+function earPlay(p) { if (!p.a.srcObject || !p.a.paused) return; const q = p.a.play(); if (q) q.then(earCheck, earCheck); }
+/* somebody has a line to us but the phone keeps it silent: ask for one touch */
+function earCheck() { const m = [...VO.peers.values()].some(p => p.ok && p.a.srcObject && p.a.paused); if (m !== VO.mute) { VO.mute = m; famBar(); } }
+const chain = (p, f) => { p.q = p.q.then(() => VO.peers.get(p.id) === p ? Promise.race([f(), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 9000))]) : 0).catch(e => console.warn('voice', e && e.message)); };
 function peerMake(id, n) {
-  peerDrop(id); const pc = new RTCPeerConnection({ iceServers: [...STUN, ...VO.turn] }), a = document.createElement('audio'), p = { id, n, pc, a, tries: 0, level: 0, ok: false, born: Date.now() }; a.autoplay = true; a.setAttribute('playsinline', ''); VO.peers.set(id, p);
+  peerDrop(id); const pc = new RTCPeerConnection({ iceServers: [...STUN, ...VO.turn] }), a = EARS.shift() || earNew(), p = { id, n, pc, a, tries: 0, level: 0, ok: false, born: Date.now(), q: Promise.resolve() }; VO.peers.set(id, p);
   pc.onicecandidate = e => { if (e.candidate) sig(id, { n, c: e.candidate.toJSON() }); };
-  pc.ontrack = e => { a.srcObject = e.streams[0] || new MediaStream([e.track]); p.rx = e.receiver; a.play().catch(() => { VO.wake = true; }); };
+  pc.ontrack = e => { a.srcObject = e.streams[0] || new MediaStream([e.track]); p.rx = e.receiver; const q = a.play(); if (q) q.then(earCheck, earCheck); };
   pc.onconnectionstatechange = () => {
-    if (VO.peers.get(id) !== p) return; const s = pc.connectionState; p.ok = s === 'connected'; if (p.ok) { p.tries = 0; VO.bad.delete(id); clearTimeout(p.t); }
+    if (VO.peers.get(id) !== p) return; const s = pc.connectionState; p.ok = s === 'connected'; if (p.ok) { p.tries = 0; VO.bad.delete(id); clearTimeout(p.t); earPlay(p); earCheck(); }
     if (s === 'failed' || s === 'closed' || s === 'disconnected') { clearTimeout(p.t); p.t = setTimeout(() => peerAgain(p), s === 'disconnected' ? 6000 : 800); } famBar();
   };
   return p;
 }
-/* a broken line is laid anew from the start, always by the phone that makes the offers; after three tries we say so */
-function peerAgain(p) { if (VO.peers.get(p.id) !== p || p.pc.connectionState === 'connected') return; const tries = p.tries + 1, id = p.id; if (tries > 8) return; if (SID < id) peerCall(id, tries); else { sig(id, { again: 1 }); p.tries = tries; clearTimeout(p.t); p.t = setTimeout(() => peerAgain(p), 14000 + tries * 3000); } if (tries > 2) VO.bad.add(id); famBar(); }
+/* a broken line is laid anew from the start, always by the phone that makes the offers. It never gives up: later tries only come less often */
+function peerAgain(p) { if (VO.peers.get(p.id) !== p || p.pc.connectionState === 'connected') return; if (!HERE[p.id]) return peerDrop(p.id); const tries = p.tries + 1, id = p.id; if (SID < id) peerCall(id, tries); else { sig(id, { again: 1 }); p.tries = tries; clearTimeout(p.t); p.t = setTimeout(() => peerAgain(p), waitFor(tries)); } if (tries > 1) VO.bad.add(id); famBar(); }
+const waitFor = tries => Math.min(45000, 9000 + tries * 4000);
 async function peerOffer(p) { try { await p.pc.setLocalDescription(await p.pc.createOffer()); sig(p.id, { n: p.n, s: p.pc.localDescription }); } catch (e) { console.warn('offer', e); } }
-function peerCall(id, tries = 0) { const p = peerMake(id, Math.random().toString(36).slice(2, 8)); p.tries = tries; p.tr = p.pc.addTransceiver('audio', { direction: 'sendrecv' }); if (VO.track) p.tr.sender.replaceTrack(VO.track); p.t = setTimeout(() => peerAgain(p), 14000 + tries * 3000); peerOffer(p); }
-function peerDrop(id) { const p = VO.peers.get(id); if (!p) return; clearTimeout(p.t); VO.peers.delete(id); VO.bad.delete(id); p.pc.onconnectionstatechange = null; p.pc.close(); p.a.srcObject = null; }
-async function peerHear({ f, d }) {
+function peerCall(id, tries = 0) { const p = peerMake(id, Math.random().toString(36).slice(2, 8)); p.tries = tries; if (tries > 1) VO.bad.add(id); p.tr = p.pc.addTransceiver('audio', { direction: 'sendrecv' }); if (VO.track) p.tr.sender.replaceTrack(VO.track); p.t = setTimeout(() => peerAgain(p), waitFor(tries)); peerOffer(p); }
+function peerDrop(id) { const p = VO.peers.get(id); if (!p) return; clearTimeout(p.t); VO.peers.delete(id); VO.bad.delete(id); p.pc.onconnectionstatechange = null; p.pc.close(); p.a.srcObject = p.a.ready && hushS || null; if (p.a.ready && EARS.length < 8) EARS.push(p.a); earCheck(); }
+/* every line has its own queue: a phone that vanished in the middle of joining must not hold up the ones who come after it */
+function peerHear({ f, d }) {
   const m = JSON.parse(d); let p = VO.peers.get(f);
-  if (m.again) { if (SID < f && HERE[f] && !(p && Date.now() - p.born < 5000)) peerCall(f, p ? p.tries : 0); return; }
-  if (m.s && m.s.type === 'offer') { if (!p || p.n !== m.n) { const old = p; p = peerMake(f, m.n); if (old) p.tries = old.tries; p.t = setTimeout(() => peerAgain(p), 20000); } await p.pc.setRemoteDescription(m.s); p.tr = p.pc.getTransceivers()[0]; p.tr.direction = 'sendrecv'; await p.tr.sender.replaceTrack(VO.track); await p.pc.setLocalDescription(await p.pc.createAnswer()); return void sig(f, { n: p.n, s: p.pc.localDescription }); }
-  if (!p || p.n !== m.n) return; if (m.s) return void await p.pc.setRemoteDescription(m.s); if (m.c) await p.pc.addIceCandidate(m.c).catch(() => {});
+  if (m.again) { if (SID < f && amIn() && !(p && Date.now() - p.born < 5000)) peerCall(f, p ? p.tries : 0); return; }
+  if (m.s && m.s.type === 'offer') { if (!p || p.n !== m.n) { const old = p; p = peerMake(f, m.n); if (old) p.tries = old.tries; p.t = setTimeout(() => peerAgain(p), 18000); } const q = p; return chain(q, async () => { await q.pc.setRemoteDescription(m.s); q.tr = q.pc.getTransceivers()[0]; q.tr.direction = 'sendrecv'; await q.tr.sender.replaceTrack(VO.track); await q.pc.setLocalDescription(await q.pc.createAnswer()); sig(f, { n: q.n, s: q.pc.localDescription }); }); }
+  if (!p || p.n !== m.n) return; if (m.s) return chain(p, () => p.pc.setRemoteDescription(m.s)); if (m.c) chain(p, () => p.pc.addIceCandidate(m.c).catch(() => {}));
 }
 function voiceStart() {
   FB.onValue(at('turn'), s => { try { VO.turn = JSON.parse(s.val() || '[]'); } catch (e) { VO.turn = []; } });
-  FB.onChildAdded(at('rtc/' + SID), s => { const v = s.val(); FB.remove(s.ref); VO.q = VO.q.then(() => peerHear(v)).catch(e => console.warn('voice', e)); });
-  document.addEventListener('pointerdown', () => { if (VO.wake) { VO.wake = false; for (const p of VO.peers.values()) p.a.play().catch(() => { VO.wake = true; }); } }, true);
+  FB.onChildAdded(at('rtc/' + SID), s => { const v = s.val(); FB.remove(s.ref); try { peerHear(v); } catch (e) { console.warn('voice', e); } });
+  for (const t of ['touchend', 'pointerup', 'click', 'keydown']) document.addEventListener(t, earsOpen, true); addEventListener('online', voiceMend); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(voiceMend, 1200); });
 }
 /* who is at home decides who is connected */
-function voicePeers(ids) { for (const id of VO.peers.keys()) if (!ids.includes(id)) peerDrop(id); for (const id of ids) if (!VO.peers.has(id) && SID < id) peerCall(id); }
+const amIn = () => !!HERE[SID]; // until we step in, the others cannot see us and would hang up
+function voicePeers(ids) { if (!amIn()) return; for (const [id, p] of [...VO.peers]) if (!ids.includes(id) && (HERE[id] || Date.now() - p.born > 8000)) peerDrop(id); for (const id of ids) if (!VO.peers.has(id) && SID < id) peerCall(id); }
+/* back from another app, a phone call or a dead spot: open the microphone again if the phone took it, start sounds, mend lines at once */
+async function voiceMend() {
+  if (document.hidden) return; for (const p of VO.peers.values()) { earPlay(p); if (!p.ok && Date.now() - p.born > 5000) peerAgain(p); }
+  if (VO.on && VO.track && (VO.track.readyState !== 'live' || VO.track.muted)) { const t = VO.track; await new Promise(r => setTimeout(r, 1500)); if (VO.on && VO.track === t && (t.readyState !== 'live' || t.muted)) micAgain(); }
+}
+const micGet = async () => { const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }), t = s.getAudioTracks()[0]; t.onended = () => { if (VO.track === t) micAgain(); }; return t; };
+const micSend = () => { for (const p of VO.peers.values()) if (p.tr) p.tr.sender.replaceTrack(VO.track).catch(() => {}); };
+let mending = false; async function micAgain() { if (mending || !VO.on || document.hidden) return; mending = true; const old = VO.track; try { const t = await micGet(); if (!VO.on) t.stop(); else { VO.track = t; micSend(); if (old) { old.onended = null; old.stop(); } } } catch (e) { micOff(); say('మైక్ ఆగిపోయింది. మళ్ళీ “మాట్లాడు” నొక్కండి.', 'The phone closed your microphone. Press Talk again.'); } mending = false; }
 async function micOn() {
   if (VO.on || VO.busy) return; VO.busy = true; famBar();
   try {
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
-    const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); VO.track = s.getAudioTracks()[0]; VO.track.onended = () => micOff(); VO.on = true;
-    for (const p of VO.peers.values()) if (p.tr) p.tr.sender.replaceTrack(VO.track).catch(() => {}); 
+    if (!navigator.mediaDevices) throw Object.assign(new Error(), { name: 'NoMic' }); VO.track = await micGet(); VO.on = true; micSend();
+    for (const p of VO.peers.values()) { earPlay(p); if (!p.ok && Date.now() - p.born > 4000) peerAgain(p); } // an open microphone also lets phones on one Wi-Fi find each other
     say(others().length ? 'మాట్లాడండి, అందరికీ వినిపిస్తుంది.' : 'మైక్ ఆన్ అయ్యింది. ఎవరైనా రాగానే మాట్లాడొచ్చు.', others().length ? 'Go ahead, everyone at home can hear you.' : 'Your microphone is on. You can talk as soon as someone comes home.');
-  } catch (e) { say('మైక్ తెరవలేకపోయాం.', e.name === 'NotAllowedError' ? 'The phone did not allow the microphone. Allow it for Mana Illu in the phone’s settings, then press Talk again.' : 'The microphone could not be opened. Is another call using it?'); }
+  } catch (e) { say('మైక్ తెరవలేకపోయాం.', e.name === 'NoMic' ? 'This window has no microphone. Please open your link in Chrome (or Safari on an iPhone), not inside another app.' : e.name === 'NotAllowedError' ? 'The phone did not allow the microphone. Allow it for Mana Illu in the phone’s settings, then press Talk again.' : 'The microphone could not be opened. Is another call using it?'); }
   VO.busy = false; duck(); famBar(); hereSend(true);
 }
 function micOff() { if (VO.track) { VO.track.onended = null; VO.track.stop(); } VO.track = null; VO.on = false; for (const p of VO.peers.values()) if (p.tr) p.tr.sender.replaceTrack(null).catch(() => {}); try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} duck(); famBar(); hereSend(true); }
@@ -3802,7 +3826,7 @@ async function homeLoad() {
 function watch() {
   for (const n of NUM) FB.onValue(at(n.p), s => { gotNum(n, s.val()); $('pts').textContent = day.pts; if (view.mode === 'farm') farmPaint(); }); FB.onValue(at('farm/plots'), s => gotPlots(s.val())); FB.onValue(at('farm/fields'), s => { const v = s.val() || 1; if (v > (fs.fields || 1)) { fs.fields = bFields = v; showFields(); growBeds(); } });
   FB.onValue(at('chores'), s => gotChores(s.val())); FB.onValue(at('room'), s => gotRoom(s.val())); FB.onValue(at('sky'), s => { RAW.sky = s.val() || {}; gotSky(); });
-  FB.onValue(at('here'), s => { const v = s.val() || {}; for (const k in HERE) if (!v[k]) delete HERE[k]; for (const k in v) if (k !== SID) HERE[k] = v[k]; hereChanged(); }); FB.onValue(at('ask'), s => gotAsk(s.val()));
+  FB.onValue(at('here'), s => { const v = s.val() || {}; for (const k in HERE) if (!v[k] && k !== SID) delete HERE[k]; for (const k in v) if (k !== SID) HERE[k] = v[k]; hereChanged(); }); FB.onValue(at('ask'), s => gotAsk(s.val()));
   FB.onValue(FB.ref(db, '.info/connected'), s => { NET.on = !!s.val(); if (NET.on) { FB.onDisconnect(at('here/' + SID)).remove(); FB.onDisconnect(at('rtc/' + SID)).remove(); hereSend(true); } famBar(); }); voiceStart();
   setInterval(flush, 300); setInterval(slowTick, 1000); setInterval(() => hereSend(), 180); setInterval(voiceTick, 200);
   document.addEventListener('visibilitychange', () => { hereSend(true); lightOn(); }); addEventListener('pagehide', () => { FB.remove(at('here/' + SID)); }); addEventListener('pageshow', () => hereSend(true));
@@ -3821,7 +3845,7 @@ let wxWas = 'clear', leftAt = 0; function slowTick() {
   if (WX.st === 'clear') { if (!host) WX.next = 1e9; else if (WX.next > 1e8) WX.next = WX.t + R(240, 600); }
   if (WX.st !== wxWas) { wxWas = WX.st; if (host) FB.update(at('sky'), { wx: { st: WX.st, k: WX.kind || 'rain', at: now(), last: WX.last || 0 } }); else if (WX.st === 'rain' && RAW.sky.wx && RAW.sky.wx.st === 'rain') WX.last = Math.max(4, RAW.sky.wx.last - (now() - RAW.sky.wx.at) / 1000); }
   if (host && Date.now() - leftAt > 5000) { leftAt = Date.now(); for (const j of JOBS) if (waiting(j.id)) { const k = localC(j.id), l = Math.round(runOf(j.id).left); if (k === BC[j.id]) FB.runTransaction(at('chores/' + j.id), c => c && serverC(c) === k ? { ...c, l } : undefined).catch(() => {}); } }
-  if (!seenTour && VIS.toured && view.mode === 'walk') { seenTour = true; FB.set(at(`people/${ME.s}/toured`), true); } famBar(); duck();
+  if (!seenTour && (VIS.toured || VIS.began)) { seenTour = true; FB.set(at(`people/${ME.s}/toured`), true); } famBar(); duck();
 }
 let seenTour = false; const explore0 = explore; explore = () => { explore0(); bTod = null; if (joinedIn) { gotSky(); lightOn(); } };
 
@@ -3965,8 +3989,8 @@ function seenThings(P, o, a, more, dt) {
 
 /* ── where I am, told to the others ── */
 let sent = '', sentAt = 0, lastPos = { x: 0, z: 9, r: 0 }; const r2 = v => Math.round(v * 100) / 100;
-function whereAmI() { const m = view.mode; if (m === 'place' && PL.at) lastPos = { x: r2(PL.eye.x), z: r2(PL.eye.z), r: r2(PL.at.me.rotation.y), p: PL.at.id }; else if (m === 'cricket') lastPos = { x: 0, z: CZ, r: 0 }; else if (m === 'farm' || m === 'boat') lastPos = { x: r2(me.position.x), z: r2(me.position.z), r: r2(me.rotation.y) }; else if (seat) lastPos = { x: r2(seat.s.x), z: r2(seat.s.z), r: r2(seat.s.ry), q: seat.s.id }; else if ((m === 'walk' || m === 'tour') && eye.position.y < 4.2) lastPos = { x: r2(eye.position.x), z: r2(eye.position.z), r: r2(me.rotation.y) }; const d = doingNow(); return { s: ME.s, m, ...lastPos, ...(d || {}), v: VO.on ? 1 : 0, a: document.hidden ? 1 : 0 }; }
-function hereSend(force) { if (!joinedIn || view.mode === 'title') return; const o = whereAmI(), k = JSON.stringify(o); if (!force && (k === sent || Date.now() - sentAt < 170)) return; sent = k; sentAt = Date.now(); HERE[SID] = { ...o, t: now() }; FB.set(at('here/' + SID), { ...o, t: now() }).catch(() => {}); }
+function whereAmI() { const m = view.mode; if (m === 'place' && PL.at) lastPos = { x: r2(PL.eye.x), z: r2(PL.eye.z), r: r2(PL.at.me.rotation.y), p: PL.at.id }; else if (m === 'cricket') lastPos = { x: 0, z: CZ, r: 0 }; else if (m === 'farm' || m === 'boat') lastPos = { x: r2(me.position.x), z: r2(me.position.z), r: r2(me.rotation.y) }; else if (seat) lastPos = { x: r2(seat.s.x), z: r2(seat.s.z), r: r2(seat.s.ry), q: seat.s.id }; else if ((m === 'walk' || m === 'tour') && eye.position.y < 4.2) lastPos = { x: r2(eye.position.x), z: r2(eye.position.z), r: r2(me.rotation.y) }; const d = doingNow(); return { s: ME.s, m, ...lastPos, ...(d || {}), v: VO.on ? 1 : 0, e: VO.mute ? 1 : 0, a: document.hidden ? 1 : 0 }; }
+function hereSend(force) { if (!joinedIn || view.mode === 'title') return; const o = whereAmI(), k = JSON.stringify(o); if (!force && (k === sent || Date.now() - sentAt < 170)) return; sent = k; sentAt = Date.now(); const came = !HERE[SID]; HERE[SID] = { ...o, t: now() }; if (came) voicePeers(others().map(o => o.id)); FB.set(at('here/' + SID), { ...o, t: now() }).catch(() => {}); }
 
 /* ── my relatives, as their own figures ── */
 /* until somebody makes their own figure, each relative at least has their own colour */
@@ -3997,14 +4021,16 @@ const step0 = step; step = dt => { step0(dt); if (joinedIn) famStep(dt); }; wind
 
 /* ── who is home, and going to them ── */
 const doing = o => o.p && o.g && LOOKS_AS[o.g] ? `at the ${PLACES[o.p].en.toLowerCase()}: ${o.g.toLowerCase()}` : o.m === 'boat' ? 'on the river' : o.p ? 'at the ' + PLACES[o.p].en.toLowerCase() : o.m === 'farm' ? 'on the farm' : o.m === 'cricket' ? 'playing cricket' : o.m === 'tour' ? 'on the house tour' : o.q ? 'sitting' : 'at home';
-function famBar() { if (!joinedIn) return; const n = awake().length, m = $('mic'), bad = [...VO.bad].some(id => HERE[id]); m.className = VO.on ? 'on' : VO.busy ? 'wait' : ''; m.setAttribute('aria-pressed', VO.on); $('micx').style.display = VO.on ? 'none' : ''; const put = (i, t) => { if ($(i).textContent !== t) $(i).textContent = t; }; put('mict', VO.on ? 'మైక్ ఆన్' : 'మాట్లాడు'); put('mice', VO.on ? 'Mic is on' : 'Talk'); put('whot', !NET.on ? 'నెట్ లేదు' : bad ? 'వినిపించట్లేదా?' : `ఇంట్లో ${n + 1}`); put('whoe', !NET.on ? 'No internet' : bad ? 'Voice trouble' : n ? `${n + 1} at home` : 'Only you'); }
+function famBar() { if (!joinedIn) return; const n = awake().length, m = $('mic'), bad = [...VO.bad].some(id => HERE[id]); m.className = VO.on ? 'on' : VO.busy ? 'wait' : ''; m.setAttribute('aria-pressed', VO.on); $('micx').style.display = VO.on ? 'none' : ''; const put = (i, t) => { if ($(i).textContent !== t) $(i).textContent = t; }; put('mict', VO.on ? 'మైక్ ఆన్' : 'మాట్లాడు'); put('mice', VO.on ? 'Mic is on' : 'Talk'); put('whot', !NET.on ? 'నెట్ లేదు' : VO.mute ? 'వినడానికి తాకండి' : bad ? 'వినిపించట్లేదా?' : `ఇంట్లో ${n + 1}`); put('whoe', !NET.on ? 'No internet' : VO.mute ? 'Touch to hear' : bad ? 'Voice trouble' : n ? `${n + 1} at home` : 'Only you'); }
 // on a phone, straight to the WhatsApp app: a web address would leave an empty white sheet over a house opened from its Home Screen icon
 const wa = t => { const q = encodeURIComponent(t); if (IOS || /Android/.test(navigator.userAgent)) location.href = 'whatsapp://send?text=' + q; else window.open('https://wa.me/?text=' + q, '_blank'); };
 function kinGo(s) { closeSheet(); const o = awake().find(q => q.s === s); if (!o) return; if (view.mode === 'place' && !o.p) return placeHome(); if (o.p) { if (view.mode === 'place' && PL.at.id === o.p) return void pWalk(o.x, o.z + 1); return placeOpen(o.p); } if (o.m === 'cricket') return cricketOpen(); if (o.m === 'boat') { visit(-.6, 54.2, 1, .6, 60)(); return say('నది మీద ఉన్నారు.', 'They are out on the boat. We can see them from the bank.'); } if (o.q) return sitAt(SEATS.find(q => q.id === o.q)); for (const [a, b] of [[0, 1.3], [1.3, 0], [-1.3, 0], [0, -1.3]]) if (!wet(o.x + a, o.z + b) && visit(o.x + a, o.z + b, o.x, floorY(o.x, o.z) + 1.4, o.z)() !== false) return; }
 function kinSheet(s) { const o = awake().find(q => q.s === s); sheet(nameOf(s), o ? doing(o) : 'not at home', [['దగ్గరికి వెళ్దాం', 'Go to them', () => kinGo(s)], [VO.on ? 'మైక్ ఆఫ్' : 'మాట్లాడు', VO.on ? 'Turn my mic off' : 'Talk', () => { closeSheet(); $('mic').click(); }]]); }
+/* how our voice line to this relative is */
+const lineSays = o => { const p = VO.peers.get(o.id); return p && p.ok ? (o.e ? '. They must touch their screen once to hear' : o.v ? '. Mic on' : '. Can hear you, mic off') : VO.bad.has(o.id) ? '. No voice line yet, still trying' : '. Voice is connecting'; };
 function whoSheet() {
   closeMenu(); const h = awake(), away = Object.keys(KIN).filter(s => s !== ME.s && KIN[s].name && !h.some(o => o.s === s)), bad = [...VO.bad].some(id => HERE[id]);
-  sheet('ఇంట్లో ఎవరున్నారు?', 'Who is at home?', [...h.map(o => [nameOf(o.s), doing(o) + (o.v ? ', mic on' : ''), () => kinGo(o.s)]), ...away.map(s => [nameOf(s), 'Not home. Call on WhatsApp', () => { closeSheet(); wa('నేను మన ఇంట్లో ఉన్నాను, రండి! I am at home in Mana Illu. Come and join me.'); }]), ...(ME.s === 'p1' ? [['కుటుంబ లింకులు', 'Family links', () => { closeSheet(); linksOpen(); }]] : [])], bad ? 'Live voice could not get through between your phones. Please talk on a WhatsApp call and stay in the house together.' : h.length ? 'Tap a name to go to them.' : '');
+  sheet('ఇంట్లో ఎవరున్నారు?', 'Who is at home?', [...h.map(o => [nameOf(o.s), doing(o) + lineSays(o), () => kinGo(o.s)]), ...away.map(s => [nameOf(s), 'Not home. Call on WhatsApp', () => { closeSheet(); wa('నేను మన ఇంట్లో ఉన్నాను, రండి! I am at home in Mana Illu. Come and join me.'); }]), ...(ME.s === 'p1' ? [['కుటుంబ లింకులు', 'Family links', () => { closeSheet(); linksOpen(); }]] : [])], bad ? 'Voice could not get through between some of your phones. We keep trying. Being on Wi-Fi often helps; until then, a WhatsApp call works too.' : h.length ? 'Tap a name to go to them.' : '');
 }
 $('whob').onclick = () => { wake(); whoSheet(); }; $('callb').onclick = () => { wake(); whoSheet(); };
 
@@ -4021,7 +4047,11 @@ $('invy').onclick = () => { wake(); askSay(true); }; $('invn').onclick = () => {
 /* ── the owner makes a link for each relative ── */
 for (const c of document.querySelectorAll('.fcard')) c.querySelector('.x').onclick = () => { c.hidden = true; };
 let LINKS = {}; async function linksOpen() { $('links').hidden = false; await linksGet(); }
-async function linksGet() { LINKS = (await FB.get(FB.ref(db, 'invites'))).val() || {}; linkList(); }
+/* a free relay (TURN) carries the voice when two mobile networks do not let phones reach each other. Only the owner enters it, once */
+async function relayTry(v) { const pc = new RTCPeerConnection({ iceServers: v, iceTransportPolicy: 'relay' }); try { pc.addTransceiver('audio'); const got = new Promise(r => { pc.onicecandidate = e => { if (e.candidate && e.candidate.candidate) r(true); }; setTimeout(() => r(false), 9000); }); await pc.setLocalDescription(await pc.createOffer()); return await got; } finally { pc.close(); } }
+function relayPaint(t) { $('rlnote').textContent = t || (VO.turn.length ? 'The voice relay is on. To change it, fill this in again.' : 'If some phones cannot hear each other on mobile data, a free voice relay fixes it. Paste its details here.'); }
+$('rlform').onsubmit = async e => { e.preventDefault(); const h = $('rlh').value.trim().replace(/^turns?:/, '').replace(/[?].*$/, ''), u = $('rlu').value.trim(), c = $('rlp').value.trim(); if (!h || !u || !c) return relayPaint('Please fill in all three.'); const host = h.replace(/:\d+$/, ''), port = (h.match(/:(\d+)$/) || [0, '3478'])[1], v = [{ urls: [`turn:${host}:${port}?transport=udp`, `turn:${host}:${port}?transport=tcp`, `turns:${host}:443?transport=tcp`], username: u, credential: c }]; relayPaint('Checking…'); let ok = false; try { ok = await relayTry(v); } catch (x) {} if (!ok) return relayPaint('The relay did not answer. Please check the three details and try again.'); await FB.set(at('turn'), JSON.stringify(v)); $('rlp').value = ''; relayPaint('Done! The relay works. Everyone gets it by itself.'); };
+async function linksGet() { relayPaint(); LINKS = (await FB.get(FB.ref(db, 'invites'))).val() || {}; linkList(); }
 const linkOf = s => Object.keys(LINKS).find(t => LINKS[t] === s), urlOf = t => location.origin + location.pathname + '?k=' + t;
 async function linkNew(s) { const old = linkOf(s), t = `${s}-${rnd(20)}`; await FB.set(FB.ref(db, 'invites/' + t), s); if (old) { await FB.remove(FB.ref(db, 'locks/' + old)); await FB.remove(FB.ref(db, 'invites/' + old)); } await linksGet(); }
 $('lkform').onsubmit = async e => { e.preventDefault(); const n = $('lkn').value.trim(); if (!n) return; let i = 2; while (KIN['p' + i] || Object.values(LINKS).includes('p' + i)) i++; if (i > 20) return; $('lkn').value = ''; await FB.set(at(`people/p${i}/name`), n); await linkNew('p' + i); };
@@ -4047,4 +4077,51 @@ if (!IOS) { const m = document.createElement('link'); m.rel = 'manifest'; m.href
 if ('serviceWorker' in navigator && !(CONFIG && CONFIG.emulator)) navigator.serviceWorker.register('sw.js').catch(() => {});
 Object.assign(window.house, { FAM: { HERE, KIN, ME, FIG, VO, SID, NUM, flush, others, isHost, get fs() { return fs; }, get db() { return db; }, FB, micOn, micOff, WX, linkNew, get LINKS() { return LINKS; }, linksGet, get time() { return time; }, famStep, doingNow, get DOI() { return DOI; } } });
 join();
+/* ───────── The picture must not go black or white while the voices go on ─────────
+   A phone short of memory, or one coming back from another app, may take the 3D picture away. The page and the voices keep running, so we
+   say so, wait for the picture, and if it does not come back make a new one in the same place. The old canvas stays on top, unseen, for the touches. */
+const PIC = { lost: false, n: 0, black: 0, next: 0, errs: 0, seen: 0, made: 0, fade: 0, good: [0, 1.52 + F, 18] };
+{ const d = document.createElement('div'); d.id = 'pic'; d.hidden = true; d.setAttribute('role', 'status'); d.innerHTML = '<p><b>ఇల్లు మళ్ళీ కనిపిస్తుంది…</b><span>The house is coming back. Voices go on.</span><button class="big" hidden>మళ్ళీ తెరవండి · Open the house again</button></p>'; document.body.append(d); d.querySelector('button').onclick = () => location.reload();
+  const s = document.createElement('style'); s.textContent = '#pic{position:fixed;inset:0;z-index:5;display:grid;place-content:center;text-align:center;padding:24px;background:#7c1d12;color:#fff3d6;pointer-events:none}#pic[hidden]{display:none}#pic p{margin:0;max-width:340px}#pic b{display:block;font-size:24px;line-height:1.35}#pic span{display:block;font-size:18px;margin:6px 0 16px}#pic button{pointer-events:auto}#rest>*{animation:none!important;color:#e8d6ae!important}#rest span{opacity:1!important}'; document.head.append(s); }
+const picScenes = () => [scene, ...Object.values(PLACES).map(p => p.scene), LK.scene].filter(Boolean);
+/* the soft light on every surface is itself a picture made on the phone, so it has to be made again too, or everything turns dark */
+function picLight() {
+  const s = new T.Scene(), m = new T.ShaderMaterial({ side: T.BackSide, vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec3 d; void main(){ vec3 v=normalize(d); vec3 c=v.y>0.?mix(vec3(1.,.86,.66),vec3(.35,.55,.85),smoothstep(0.,.6,v.y)):vec3(.35,.24,.14); c+=vec3(9.,7.,4.5)*smoothstep(.93,.99,dot(v,normalize(vec3(-.5,.6,.5)))); gl_FragColor=vec4(c,1.); }' }), g = new T.Mesh(new T.SphereGeometry(10, 24, 16), m);
+  s.add(g); const pm = new T.PMREMGenerator(ren), t = pm.fromScene(s, .03).texture; pm.dispose(); g.geometry.dispose(); m.dispose(); for (const q of picScenes()) q.environment = t;
+}
+/* a lighter picture for phones with little memory, and for any phone that has lost its picture while playing */
+let lite = 0; try { lite = +localStorage.getItem('manaillu-lite') || 0; } catch (e) {}
+function picLite(n) { lite = Math.max(lite, n); if (!lite) return; ratio = Math.min(ratio, [2, 1.5, 1.2, 1][Math.min(3, lite)]); if (lite > 1) for (const s of picScenes()) s.traverse(o => { if (o.isDirectionalLight && o.castShadow && o.shadow.mapSize.x > 1024) { o.shadow.mapSize.setScalar(1024); if (o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } } }); fit(); shadowDirty = true; }
+function picLost() {
+  if (PIC.lost) return; PIC.lost = true; PIC.n++; $('pic').hidden = false; if (!document.hidden && performance.now() - PIC.seen > 4000) { picLite(Math.min(3, Math.max(2, lite + 1))); try { localStorage.setItem('manaillu-lite', lite); } catch (e) {} } picWait();
+}
+const picWait = () => { clearTimeout(PIC.t); PIC.t = setTimeout(() => { if (PIC.lost && !document.hidden) picNew(); }, 3000); };
+function picBack() { clearTimeout(PIC.t); PIC.lost = false; PIC.black = 0; try { picLight(); fit(); shadowDirty = true; draw3d(); $('pic').hidden = true; } catch (e) { console.warn('picture', e); picWait(); PIC.lost = true; } }
+const picWatch = c => { c.addEventListener('webglcontextlost', () => { if (ren.domElement === c) picLost(); }); c.addEventListener('webglcontextrestored', () => { if (ren.domElement === c) picBack(); }); };
+function picNew() {
+  const fail = () => { $('pic').hidden = false; $('pic').querySelector('button').hidden = false; }; if (++PIC.made > 4) return fail();
+  const c = document.createElement('canvas'), old = ren; c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none'; let r; try { r = new T.WebGLRenderer({ canvas: c, antialias: lite < 3, powerPreference: 'default' }); } catch (e) { return fail(); }
+  r.toneMapping = old.toneMapping; r.toneMappingExposure = old.toneMappingExposure; r.shadowMap.enabled = true; r.shadowMap.type = old.shadowMap.type; r.shadowMap.autoUpdate = false; ren = window.house.ren = r; picWatch(c); cv.style.opacity = 0; cv.before(c);
+  for (const s of picScenes()) s.traverse(o => { if (o.shadow && o.shadow.map) { o.shadow.map = null; } }); try { old.dispose(); old.forceContextLoss(); } catch (e) {} if (old.domElement !== cv) old.domElement.remove(); picBack();
+}
+/* what is not in sight gives its memory back: the house while we are out, and each place once we have left. It is loaded again on return */
+function picFree(s) { if (!s) return; const seen = new Set(); s.traverse(o => { if (o.geometry && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); } for (const m of o.material ? [].concat(o.material) : []) if (!seen.has(m)) { seen.add(m); for (const k in m) { const t = m[k]; if (t && t.isTexture && !t.isRenderTargetTexture && !seen.has(t)) { seen.add(t); t.dispose(); } } } }); }
+{ const in0 = placeEnter, out0 = placeLeave; placeLeave = P => { out0(P); picFree(P.scene); };
+  placeEnter = P => { try { in0(P); picFree(scene); if (lite > 1) picLite(lite); } catch (e) { setTimeout(() => { throw e; }); PL.at = null; view.mode = 'walk'; $('ui').dataset.mode = 'walk'; if (view.back) eye.position.copy(view.back.p); fit(); shadowDirty = true; $('pfade').classList.remove('on'); PL.fade = 0; say('అక్కడికి ఇప్పుడు వెళ్ళలేకపోయాం.', 'We could not go there just now. Please try again.'); } }; }
+/* one fault in one moment must not stop the picture for good */
+const oops = e => { if (++PIC.errs < 4) setTimeout(() => { throw e; }); };
+{ const s0 = step, d0 = draw3d;
+  step = dt => { try { s0(dt); } catch (e) { oops(e); } if (RS.on && RS.over) restEnd(); /* resting is over: the dark goes away by itself */ };
+  draw3d = () => {
+    if (PIC.lost) return; const e = view.mode === 'place' ? PL.eye : eye.position; if (isFinite(e.x + e.y + e.z)) PIC.good = [e.x, e.y, e.z]; else e.set(...PIC.good); if (!isFinite(view.yaw + view.pitch)) { view.yaw = view.pitch = 0; } if (!isFinite(cam.position.x + cam.position.y + cam.position.z + cam.quaternion.x + cam.quaternion.w)) { cam.position.set(...PIC.good); cam.quaternion.identity(); }
+    try { d0(); } catch (x) { oops(x); } const t = performance.now(); if (t < PIC.next || document.hidden) return; PIC.next = t + 4000; const g = ren.getContext(); if (g.isContextLost()) return picLost();
+    /* still running, yet nothing but black: twice in a row means the picture is gone */
+    const p = new Uint8Array(4), w = g.drawingBufferWidth, h = g.drawingBufferHeight; let sum = 0; for (let i = 1; i < 4; i++) for (let j = 1; j < 4; j++) { g.readPixels(w * i >> 2, h * j >> 2, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); sum += p[0] + p[1] + p[2]; }
+    PIC.black = sum ? 0 : PIC.black + 1; if (PIC.black > 1) { PIC.lost = true; picNew(); }
+  }; window.house.step = step; window.house.draw3d = draw3d; }
+/* back from another app: some iPhones show an empty picture until it is laid out afresh */
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; PIC.seen = performance.now(); setTimeout(() => { if (PIC.lost) return picWait(); if (ren.getContext().isContextLost()) return picLost(); fit(); shadowDirty = true; }, 250); });
+setInterval(() => { PIC.fade = PL.fade ? PIC.fade + 1 : 0; if (PIC.fade > 3) { $('pfade').classList.remove('on'); PL.fade = PIC.fade = 0; } }, 3000);
+picWatch(cv); picLite(navigator.deviceMemory && navigator.deviceMemory <= 4 ? 1 : 0); window.house.PIC = PIC; window.house.picFree = picFree; window.house.PLACES = PLACES;
+
 </script></body></html>
